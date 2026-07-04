@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Security Revision — CSF3233 &amp; CSF3404</title>
+<style>
+  :root{
+    --ink:#1c2431;
+    --ink-soft:#2b3547;
+    --paper:#f4f0e4;
+    --paper-line:#d9d0b8;
+    --paper-shadow: 0 10px 30px rgba(0,0,0,.35);
+    --stamp:#a83a3a;
+    --stamp-dark:#7c2a2a;
+    --pass:#4f7a5a;
+    --pass-bg:#e4ede2;
+    --fail:#a83a3a;
+    --fail-bg:#f3e2df;
+    --accent:#c98a3e;
+    --muted:#6b6455;
+    --radius:10px;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(255,255,255,.03), transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(255,255,255,.03), transparent 40%);
+    color:var(--paper);
+    font-family: var(--sans);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 28px 16px 80px;
+  }
+  .wrap{ width:100%; max-width: 760px; }
+
+  /* Top masthead */
+  .masthead{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:18px; padding: 0 4px;
+  }
+  .masthead .brand{
+    font-family: var(--mono); letter-spacing:.12em; text-transform:uppercase;
+    font-size:12px; color:#8b93a6;
+  }
+  .stamp{
+    font-family: var(--mono); font-weight:700; letter-spacing:.08em;
+    font-size:11px; color:var(--stamp); border:1.5px solid var(--stamp);
+    padding:3px 8px; border-radius:4px; transform: rotate(-3deg);
+    opacity:.85;
+  }
+
+  /* Paper card */
+  .sheet{
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--paper-shadow);
+    padding: 34px 36px;
+    position:relative;
+    border: 1px solid rgba(0,0,0,.08);
+  }
+  .sheet::before{
+    content:"";
+    position:absolute; inset:10px;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    pointer-events:none;
+  }
+  h1{
+    font-family: var(--serif); font-size:28px; margin:0 0 6px; letter-spacing:.01em;
+  }
+  h2{ font-family: var(--serif); font-size:20px; margin: 0 0 14px; }
+  p.lead{ color:var(--muted); margin: 0 0 22px; line-height:1.55; }
+
+  .section-label{
+    font-family: var(--mono); font-size:11px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--muted); margin: 22px 0 10px;
+    border-bottom:1px dashed var(--paper-line); padding-bottom:6px;
+  }
+
+  /* checkbox rows */
+  .choice-row{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; border:1px solid var(--paper-line); border-radius:8px;
+    margin-bottom:8px; cursor:pointer; background:rgba(255,255,255,.35);
+    transition: background .15s;
+  }
+  .choice-row:hover{ background:rgba(255,255,255,.6); }
+  .choice-row input{ accent-color: var(--ink); width:16px; height:16px; }
+  .choice-row .cr-title{ font-weight:600; font-size:14.5px; }
+  .choice-row .cr-sub{ font-size:12px; color:var(--muted); margin-left:auto; font-family:var(--mono); }
+
+  .mode-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom: 4px;}
+  @media (max-width:560px){ .mode-grid{ grid-template-columns:1fr; } }
+  .mode-card{
+    border:1.5px solid var(--paper-line); border-radius:10px; padding:14px 16px;
+    cursor:pointer; background:rgba(255,255,255,.35); transition:.15s;
+  }
+  .mode-card.selected{ border-color: var(--ink); background:rgba(255,255,255,.75); }
+  .mode-card h3{ margin:0 0 4px; font-size:15px; font-family:var(--serif); }
+  .mode-card p{ margin:0; font-size:12.5px; color:var(--muted); line-height:1.4; }
+
+  .quick-toggles{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .chip{
+    font-family: var(--mono); font-size:11px; padding:5px 10px; border-radius:20px;
+    border:1px solid var(--ink); cursor:pointer; background:transparent; color:var(--ink);
+  }
+  .chip:hover{ background: var(--ink); color:var(--paper); }
+
+  button.btn{
+    font-family: var(--sans); font-weight:600; font-size:14.5px;
+    border:none; border-radius:8px; padding:13px 22px; cursor:pointer;
+    background: var(--ink); color: var(--paper); transition:.15s;
+  }
+  button.btn:hover{ background: var(--ink-soft); }
+  button.btn.secondary{ background:transparent; color:var(--ink); border:1.5px solid var(--ink); }
+  button.btn.secondary:hover{ background:rgba(0,0,0,.06); }
+  button.btn:disabled{ opacity:.4; cursor:not-allowed; }
+  button.btn.full{ width:100%; }
+  button.btn.small{ padding:8px 14px; font-size:13px; }
+
+  .resume-box{
+    border:1.5px dashed var(--accent); border-radius:10px; padding:16px 18px;
+    margin-bottom:22px; background:rgba(201,138,62,.08);
+  }
+  .resume-box .rb-title{ font-weight:700; margin-bottom:4px; font-family:var(--serif); font-size:16px;}
+  .resume-box .rb-detail{ font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+
+  /* Quiz screen */
+  .quiz-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;}
+  .q-tag{ font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:.04em; }
+  .q-marks{ font-family:var(--mono); font-size:11.5px; background:var(--ink); color:var(--paper); padding:3px 9px; border-radius:12px;}
+  .progressbar{ height:6px; background:var(--paper-line); border-radius:4px; overflow:hidden; margin-bottom:22px;}
+  .progressbar > div{ height:100%; background:var(--accent); transition: width .25s; }
+
+  .q-text{ font-size:17px; line-height:1.5; margin-bottom:20px; font-weight:600; }
+  .options{ display:flex; flex-direction:column; gap:10px; margin-bottom:20px;}
+  .option{
+    display:flex; align-items:flex-start; gap:12px; padding:13px 15px;
+    border:1.5px solid var(--paper-line); border-radius:9px; cursor:pointer;
+    background:rgba(255,255,255,.4); transition:.12s;
+  }
+  .option:hover{ background:rgba(255,255,255,.7); }
+  .option.chosen{ border-color:var(--ink); background:rgba(255,255,255,.85); }
+  .option.correct{ border-color:var(--pass); background:var(--pass-bg); }
+  .option.incorrect{ border-color:var(--fail); background:var(--fail-bg); }
+  .bubble{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%;
+    border:2px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:12px; font-weight:700; margin-top:1px;
+    background:#fff;
+  }
+  .option.chosen .bubble{ background:var(--ink); color:var(--paper); }
+  .option.correct .bubble{ background:var(--pass); border-color:var(--pass); color:#fff; }
+  .option.incorrect .bubble{ background:var(--fail); border-color:var(--fail); color:#fff; }
+  .opt-text{ font-size:14.5px; line-height:1.45; padding-top:2px;}
+  .multi-hint{ font-size:12px; color:var(--accent); font-family:var(--mono); margin: -10px 0 14px; }
+
+  textarea.essay-box{
+    width:100%; min-height:110px; border:1.5px solid var(--paper-line); border-radius:8px;
+    padding:12px; font-family:var(--sans); font-size:14px; resize:vertical; margin-bottom:14px;
+    background:rgba(255,255,255,.5);
+  }
+  .model-answer{
+    background:rgba(255,255,255,.6); border-left:4px solid var(--accent);
+    padding:14px 16px; border-radius:0 8px 8px 0; margin-bottom:16px;
+    font-size:14px; line-height:1.6; white-space:pre-wrap;
+  }
+  .model-answer .ma-label{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin-bottom:8px; display:block;}
+
+  .feedback-box{
+    border-radius:8px; padding:14px 16px; margin: 14px 0 18px; font-size:14px; line-height:1.55;
+  }
+  .feedback-box.pass{ background:var(--pass-bg); border-left:4px solid var(--pass); }
+  .feedback-box.fail{ background:var(--fail-bg); border-left:4px solid var(--fail); }
+  .feedback-box .fb-verdict{ font-weight:700; margin-bottom:6px; }
+
+  .self-mark-row{ display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .self-mark-row label{ font-size:13px; font-family:var(--mono); color:var(--muted); }
+  .self-mark-row input[type=number]{
+    width:64px; padding:6px 8px; border:1.5px solid var(--paper-line); border-radius:6px; font-family:var(--mono);
+  }
+
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; margin-top:24px; gap:10px; flex-wrap:wrap;}
+  .nav-row .left-btns, .nav-row .right-btns{ display:flex; gap:8px; flex-wrap:wrap;}
+
+  .qnav{ display:flex; flex-wrap:wrap; gap:6px; margin: 20px 0; padding-top:16px; border-top:1px dashed var(--paper-line);}
+  .qnav button{
+    width:30px; height:30px; border-radius:6px; border:1.5px solid var(--paper-line); background:#fff;
+    font-family:var(--mono); font-size:11px; cursor:pointer; color:var(--muted);
+  }
+  .qnav button.answered{ background: var(--ink); color:var(--paper); border-color:var(--ink); }
+  .qnav button.current{ border-color:var(--accent); border-width:2px; color:var(--ink); font-weight:700;}
+
+  /* Results screen */
+  .score-hero{ text-align:center; padding: 10px 0 24px; }
+  .score-num{ font-family:var(--serif); font-size:56px; font-weight:700; line-height:1;}
+  .score-sub{ font-family:var(--mono); font-size:13px; color:var(--muted); margin-top:6px;}
+  .breakdown{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin: 20px 0 24px;}
+  @media(max-width:560px){ .breakdown{grid-template-columns:1fr;} }
+  .bd-card{ border:1.5px solid var(--paper-line); border-radius:8px; padding:12px 14px; background:rgba(255,255,255,.4);}
+  .bd-card .bd-title{ font-size:12px; color:var(--muted); font-family:var(--mono); text-transform:uppercase; letter-spacing:.05em;}
+  .bd-card .bd-score{ font-size:20px; font-weight:700; font-family:var(--serif); margin-top:2px;}
+
+  .review-item{ border:1px solid var(--paper-line); border-radius:8px; margin-bottom:10px; overflow:hidden; }
+  .review-head{
+    padding:12px 14px; display:flex; justify-content:space-between; align-items:center;
+    cursor:pointer; background:rgba(255,255,255,.4); gap:10px;
+  }
+  .review-head:hover{ background:rgba(255,255,255,.65); }
+  .review-head .rh-left{ display:flex; align-items:center; gap:10px; min-width:0;}
+  .review-head .rh-tag{ font-family:var(--mono); font-size:11px; color:var(--muted); flex:0 0 auto;}
+  .review-head .rh-text{ font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .review-head .rh-badge{ flex:0 0 auto; font-family:var(--mono); font-size:11px; padding:3px 9px; border-radius:12px; }
+  .rh-badge.pass{ background:var(--pass); color:#fff; }
+  .rh-badge.fail{ background:var(--fail); color:#fff; }
+  .rh-badge.essay{ background:var(--accent); color:#fff; }
+  .review-body{ padding: 4px 16px 16px; display:none; font-size:13.5px; line-height:1.55;}
+  .review-body.open{ display:block; }
+  .review-body .rb-row{ margin-bottom:8px; }
+  .review-body .rb-label{ font-family:var(--mono); font-size:10.5px; text-transform:uppercase; color:var(--muted); letter-spacing:.05em; display:block; margin-bottom:2px;}
+
+  .filter-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+
+  footer{
+    max-width:760px; width:100%; text-align:center; color:#6c7488; font-size:12px;
+    margin-top:28px; font-family:var(--mono);
+  }
+  footer a{ color:#9aa4bb; }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="masthead">
+    <div class="brand">UMT · FTKKI · Cyber Security Revision Tool</div>
+    <div class="stamp">SULIT</div>
+  </div>
+
+  <!-- ============ HOME SCREEN ============ -->
+  <div class="sheet" id="screen-home">
+    <h1>Cyber Security Mock Exam</h1>
+    <p class="lead">All questions from <strong>CSF3233 (Sem I, 2024/2025)</strong> and <strong>CSF3404 (Sem I, 2022/2023)</strong> past year papers — 92 questions, 200 marks total. Pick your sections and mode below.</p>
+
+    <div id="resume-container"></div>
+
+    <div class="section-label">1 · Choose sections</div>
+    <div class="quick-toggles">
+      <button class="chip" onclick="toggleAll(true)">Select all</button>
+      <button class="chip" onclick="toggleAll(false)">Clear all</button>
+      <button class="chip" onclick="selectPaper('CSF3233')">CSF3233 only</button>
+      <button class="chip" onclick="selectPaper('CSF3404')">CSF3404 only</button>
+    </div>
+    <div id="section-checks"></div>
+
+    <div class="section-label">2 · Choose mode</div>
+    <div class="mode-grid" id="mode-grid">
+      <div class="mode-card selected" data-mode="practice" onclick="selectMode('practice')">
+        <h3>Practice Test</h3>
+        <p>Answer one question at a time. See the correct answer &amp; a simple explanation immediately after each question.</p>
+      </div>
+      <div class="mode-card" data-mode="exam" onclick="selectMode('exam')">
+        <h3>Exam Mock</h3>
+        <p>No feedback until the end — just like the real exam. Navigate freely, submit when ready, then review everything.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;">
+      <button class="btn full" id="start-btn" onclick="startQuiz()">Start</button>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <div class="sheet hidden" id="screen-quiz">
+    <div class="quiz-top">
+      <span class="q-tag" id="q-tag"></span>
+      <span class="q-marks" id="q-marks"></span>
+    </div>
+    <div class="progressbar"><div id="progress-fill" style="width:0%"></div></div>
+
+    <div class="q-text" id="q-text"></div>
+    <div class="multi-hint hidden" id="multi-hint"></div>
+    <div class="options" id="options-container"></div>
+
+    <div id="essay-container" class="hidden">
+      <textarea class="essay-box" id="essay-input" placeholder="Type your own answer here (optional) — then reveal the model answer to self-check..."></textarea>
+      <button class="btn secondary" id="reveal-btn" onclick="revealModelAnswer()">Reveal model answer</button>
+      <div class="model-answer hidden" id="model-answer-box">
+        <span class="ma-label">Model answer</span>
+        <div id="model-answer-text"></div>
+      </div>
+      <div class="self-mark-row hidden" id="self-mark-row">
+        <label for="self-mark-input">Marks I got:</label>
+        <input type="number" id="self-mark-input" min="0" step="0.5" oninput="onSelfMarkChange()">
+        <span id="self-mark-max" style="font-family:var(--mono); font-size:13px; color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <div id="feedback-container"></div>
+
+    <div class="nav-row">
+      <div class="left-btns">
+        <button class="btn secondary small" id="prev-btn" onclick="goPrev()">◀ Previous</button>
+      </div>
+      <div class="right-btns">
+        <button class="btn secondary small" onclick="saveAndExit()">Save &amp; exit</button>
+        <button class="btn small" id="check-btn" onclick="checkAnswer()">Check answer</button>
+        <button class="btn small" id="next-btn" onclick="goNext()">Next ▶</button>
+        <button class="btn small hidden" id="submit-btn" onclick="submitExam()">Submit exam</button>
+      </div>
+    </div>
+
+    <div class="qnav" id="qnav"></div>
+  </div>
+
+  <!-- ============ RESULTS SCREEN ============ -->
+  <div class="sheet hidden" id="screen-results">
+    <h1>Results</h1>
+    <div class="score-hero">
+      <div class="score-num" id="score-total">0 / 0</div>
+      <div class="score-sub" id="score-pct">0%</div>
+    </div>
+    <div class="breakdown" id="breakdown-container"></div>
+
+    <div id="essay-selfmark-note" class="hidden" style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+      Note: essay/structured questions are self-marked. Scroll down to review each and enter the marks you think you earned — your total above updates automatically.
+    </div>
+
+    <div class="section-label">Review all questions</div>
+    <div class="filter-row">
+      <button class="chip" onclick="setReviewFilter('all')">All</button>
+      <button class="chip" onclick="setReviewFilter('wrong')">Wrong only</button>
+      <button class="chip" onclick="setReviewFilter('essay')">Essay only</button>
+    </div>
+    <div id="review-container"></div>
+
+    <div style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn" onclick="goHome(true)">Back to home</button>
+      <button class="btn secondary" onclick="retakeWrong()">Retake wrong answers</button>
+    </div>
+  </div>
+</div>
+
+<footer>Built from UMT CSF3233 &amp; CSF3404 past year papers · progress auto-saves in this browser</footer>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
